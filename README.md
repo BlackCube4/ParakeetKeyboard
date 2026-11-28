@@ -1,16 +1,19 @@
-# FUTO Keyboard Parakeet (personal fork)
+# Parakeet Keyboard (unofficial FUTO Keyboard fork)
 
-**This is a modified version of FUTO Keyboard**, changed by BlackCube4 for personal,
-non-commercial use under the FUTO Source First License 1.1. It is not made or
-supported by FUTO. Changes:
+**This is a modified version of FUTO Keyboard**, changed by BlackCube4 and shared
+free of charge for non-commercial use under the FUTO Source First License 1.1
+(see [LICENSE.md](LICENSE.md)). It is not made, endorsed or supported by FUTO;
+please do not report its problems to FUTO. Changes:
 
 - Voice input can run NVIDIA Parakeet (or a fine-tune such as primeLine's German
   model) through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) next to Whisper.
   Import a zip of a sherpa-onnx NeMo transducer model (`tokens.txt` as the first
   entry, then `encoder*.onnx`, `decoder*.onnx`, `joiner*.onnx`) like any voice
   input model. The personal dictionary becomes hotwords.
-- Separate app id `org.futo.inputmethod.latin.parakeet` (flavor `parakeet`), so it
-  installs next to the official app.
+- Named "Parakeet Keyboard", separate app id `org.futo.inputmethod.latin.parakeet`
+  (flavor `parakeet`), so it installs next to the official app.
+- Debug builds are signed with the debug key from FUTO's repository. Do not trust
+  an APK of this fork that you did not build yourself or get from a source you trust.
 
 Build: `parakeet/fetch-sherpa-onnx.sh`, then
 `./gradlew assembleParakeetDebug` (JDK 21, arm64 only via the flavor; APK in `build/outputs/apk/parakeet/debug/`).

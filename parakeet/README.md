@@ -1,6 +1,6 @@
 # Parakeet voice input
 
-Short version for Finn: install the APK, then in the keyboard settings
+Short version for Finn: install the APK ("Parakeet Keyboard"), then in the keyboard settings
 Languages → German → Voice input model → import `parakeet-primeline-de.bin`
 (the model zip, renamed to .bin so older builds' file picker shows it; builds
 from 28.11. 16:00 on accept .zip too). Not "Transformer model": that is the

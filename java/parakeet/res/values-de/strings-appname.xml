@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Personal fork with Parakeet voice input, installed next to the official app. -->
-    <string name="english_ime_name">FUTO Keyboard Parakeet</string>
-    <string name="spell_checker_service_name">FUTO Spell Checker Parakeet</string>
-    <string name="english_ime_settings">FUTO Keyboard Parakeet Settings</string>
-    <string name="android_spell_checker_settings">FUTO Spell Checker Parakeet Settings</string>
+    <!-- Unofficial FUTO Keyboard fork with Parakeet voice input, installed next to the official app. -->
+    <string name="english_ime_name">Parakeet Keyboard</string>
+    <string name="spell_checker_service_name">Parakeet Spell Checker</string>
+    <string name="english_ime_settings">Parakeet Keyboard Settings</string>
+    <string name="android_spell_checker_settings">Parakeet Spell Checker Settings</string>
 </resources>
