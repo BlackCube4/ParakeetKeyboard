@@ -13,3 +13,7 @@ java/res/raw/mozc.data
 java/src/org/futo/inputmethod/keyboard/internal/KeyboardTextsTable.java
 
 atl/
+# Parakeet fork: fetched by parakeet/fetch-sherpa-onnx.sh
+voiceinput-shared/libs/
+voiceinput-shared/src/main/jniLibs/
+local.properties

@@ -123,6 +123,9 @@
                 <data android:mimeType="application/dict"/>
                 <data android:mimeType="application/bin"/>
                 <data android:mimeType="application/gguf"/>
+                <!-- Parakeet fork: a Parakeet model is imported as a zip -->
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
             </intent-filter>
 
         </activity>

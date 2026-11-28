@@ -137,7 +137,9 @@ fun ModelPicker(
 fun openModelImporter(context: Context) {
     val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
         addCategory(Intent.CATEGORY_OPENABLE)
-        type = "application/octet-stream"
+        // Parakeet fork: also offer zips, the format of an imported Parakeet model
+        type = "*/*"
+        putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/octet-stream", "application/zip", "application/x-zip-compressed"))
     }
 
     findActivity(context)!!.startActivityForResult(intent, IMPORT_RESOURCE_FILE_REQUEST)

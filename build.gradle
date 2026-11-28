@@ -306,6 +306,25 @@ android {
             buildConfigField "String", "PAYMENT_PRICE", "FUTOPAY_PRICE"
         }
 
+        // Personal fork: Parakeet voice input, installs next to the official app
+        parakeet {
+            dimension "buildType"
+            applicationIdSuffix ".parakeet"
+            versionNameSuffix "-parakeet"
+
+            // Only 64-bit ARM phones; keeps the build fast and the APK smaller.
+            // (Not -Pandroid.injected.build.abi: that marks the APK testOnly,
+            // which the normal package installer rejects as invalid.)
+            ndk { abiFilters 'arm64-v8a' }
+
+            buildConfigField "boolean", "IS_PLAYSTORE_BUILD", "false"
+            buildConfigField "boolean", "UPDATE_CHECKING", "false"
+            buildConfigField "boolean", "UPDATE_CHECKING_NETWORK", "false"
+            buildConfigField "String", "BRANCH", "\"${getBranch()}\""
+
+            buildConfigField "String", "PAYMENT_PRICE", "FUTOPAY_PRICE"
+        }
+
         playstore {
             dimension "buildType"
             applicationIdSuffix ".playstore"
@@ -354,6 +373,11 @@ android {
             java.srcDirs = ['common/src', 'java/src', 'java/stable/java']
             manifest.srcFile 'java/stable/AndroidManifest.xml'
             res.srcDirs = ['java/unstable/res', translationsWithoutEngValues('translations/devbuild')]
+        }
+        parakeet {
+            java.srcDirs = ['common/src', 'java/src', 'java/stable/java']
+            manifest.srcFile 'java/stable/AndroidManifest.xml'
+            res.srcDirs = ['java/parakeet/res']
         }
 
         androidTest {
@@ -428,6 +452,8 @@ dependencies {
     stableImplementation 'ch.acra:acra-dialog:5.11.1'
     unstableImplementation 'ch.acra:acra-mail:5.11.1'
     unstableImplementation 'ch.acra:acra-dialog:5.11.1'
+    parakeetImplementation 'ch.acra:acra-mail:5.11.1'
+    parakeetImplementation 'ch.acra:acra-dialog:5.11.1'
 
     implementation 'sh.calvin.reorderable:reorderable:3.0.0'
 

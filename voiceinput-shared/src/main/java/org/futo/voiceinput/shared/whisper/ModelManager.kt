@@ -1,18 +1,27 @@
 package org.futo.voiceinput.shared.whisper
 
 import android.content.Context
-import org.futo.voiceinput.shared.ggml.WhisperGGML
+import org.futo.voiceinput.shared.ggml.SpeechModel
+import org.futo.voiceinput.shared.types.ModelFileFile
 import org.futo.voiceinput.shared.types.ModelLoader
 
 
 class ModelManager(
     val context: Context
 ) {
-    private val loadedModels: HashMap<Any, WhisperGGML> = hashMapOf()
+    private val loadedModels: HashMap<Any, SpeechModel> = hashMapOf()
 
-    fun obtainModel(model: ModelLoader): WhisperGGML {
+    suspend fun obtainModel(model: ModelLoader): SpeechModel {
         val key = model.key(context)
         if (!loadedModels.contains(key)) {
+            // A changed setting (the Parakeet beam size) gives the same file a new
+            // key; free the old copy first instead of holding the model twice.
+            if (model is ModelFileFile) {
+                val prefix = "File${model.file.absolutePath}#"
+                loadedModels.keys.filter { it is String && it.startsWith(prefix) }.forEach { stale ->
+                    loadedModels.remove(stale)?.let { it.cancel(); it.close() }
+                }
+            }
             loadedModels[key] = model.loadGGML(context)
         }
 

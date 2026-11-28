@@ -69,6 +69,12 @@ val USE_PERSONAL_DICT = SettingsKey(
     default = true
 )
 
+// Parakeet fork: beam size of the Parakeet engine (larger = more accurate, slower)
+val PARAKEET_BEAM_SIZE = SettingsKey(
+    key = intPreferencesKey("parakeet_beam_size"),
+    default = 4
+)
+
 val ANIMATE_BUBBLE = SettingsKey(
     key = booleanPreferencesKey("animate_bubble"),
     default = true

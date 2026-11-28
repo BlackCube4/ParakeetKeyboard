@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Parakeet fork -->
+    <string name="parakeet_beam_size_title">Parakeet beam size</string>
+    <string name="parakeet_beam_size_subtitle">Only for imported Parakeet models. A larger beam is more accurate but slower. Takes effect the next time voice input starts.</string>
+    <string name="parakeet_beam_size_fastest">%1$d (fastest)</string>
+    <string name="parakeet_beam_size_default">%1$d (default)</string>
+    <string name="parakeet_beam_size_most_accurate">%1$d (most accurate)</string>
+</resources>

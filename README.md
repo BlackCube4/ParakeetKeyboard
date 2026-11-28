@@ -1,3 +1,23 @@
+# FUTO Keyboard Parakeet (personal fork)
+
+**This is a modified version of FUTO Keyboard**, changed by BlackCube4 for personal,
+non-commercial use under the FUTO Source First License 1.1. It is not made or
+supported by FUTO. Changes:
+
+- Voice input can run NVIDIA Parakeet (or a fine-tune such as primeLine's German
+  model) through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) next to Whisper.
+  Import a zip of a sherpa-onnx NeMo transducer model (`tokens.txt` as the first
+  entry, then `encoder*.onnx`, `decoder*.onnx`, `joiner*.onnx`) like any voice
+  input model. The personal dictionary becomes hotwords.
+- Separate app id `org.futo.inputmethod.latin.parakeet` (flavor `parakeet`), so it
+  installs next to the official app.
+
+Build: `parakeet/fetch-sherpa-onnx.sh`, then
+`./gradlew assembleParakeetDebug` (JDK 21, arm64 only via the flavor; APK in `build/outputs/apk/parakeet/debug/`).
+Details in [parakeet/README.md](parakeet/README.md).
+
+---
+
 # FUTO Keyboard
 
 The goal is to make a good modern keyboard that stays offline and doesn't spy on you. This keyboard is a fork of [LatinIME, The Android Open-Source Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME), with significant changes made to it.

@@ -74,12 +74,15 @@ import org.futo.inputmethod.latin.utils.ZipFileHelper
 import org.futo.inputmethod.latin.xlm.ModelPaths
 import org.futo.inputmethod.updates.openURI
 import org.futo.voiceinput.shared.BUILTIN_ENGLISH_MODEL
+import org.futo.voiceinput.shared.parakeet.ParakeetSherpa
 import org.futo.voiceinput.shared.types.ModelFileFile
 import org.futo.voiceinput.shared.types.ModelLoader
 import java.io.BufferedReader
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
 import java.io.InputStreamReader
+import java.io.SequenceInputStream
 import java.nio.ByteBuffer
 import java.nio.charset.Charset
 import java.security.MessageDigest
@@ -294,7 +297,9 @@ data class FileKindAndInfo(
     val name: String?,
     val locale: String?,
     val forceLocale: String? = null,
-    val invalidKindHint: InvalidFileHint? = null
+    val invalidKindHint: InvalidFileHint? = null,
+    // A zip of a Parakeet (sherpa-onnx) model, imported as a voice input model
+    val isParakeetZip: Boolean = false
 )
 
 private fun parseDictionaryMetadataKV(inputStream: InputStream): Map<String, String>? {
@@ -503,10 +508,13 @@ fun determineFileKind(inputStream: InputStream): FileKindAndInfo {
     val transformerMagic = 0x47475546.toUInt()
     val dictionaryMagic = 0x9bc13afe.toUInt()
     val mozcMagic = 0xef4d4f5a.toUInt()
+    val zipMagic = 0x504b0304.toUInt()
 
     val magic = ByteBuffer.wrap(array).getInt().toUInt()
 
     return when {
+        magic == zipMagic && ParakeetSherpa.isModelZip(SequenceInputStream(ByteArrayInputStream(array), inputStream)) ->
+            FileKindAndInfo(FileKind.VoiceInput, name = "Parakeet", locale = null, isParakeetZip = true)
         magic == voiceInputMagic -> FileKindAndInfo(FileKind.VoiceInput, null, null)
         magic == transformerMagic -> FileKindAndInfo(FileKind.Transformer, null, null)
         magic == mozcMagic -> {
@@ -572,7 +580,7 @@ object ResourceHelper {
         val file = runBlocking { findFileForKind(context, locale, FileKind.VoiceInput) }
             ?: return BuiltInVoiceInputFallbacks[locale.language]
 
-        return ModelFileFile(R.string.settings_external_model_name, file)
+        return ModelFileFile(R.string.settings_external_model_name, file, context.getSetting(PARAKEET_BEAM_SIZE))
     }
 
     fun tryOpeningCustomMainDictionaryForLocale(context: Context, locale: Locale): ReadOnlyBinaryDictionary? {
@@ -594,6 +602,7 @@ object ResourceHelper {
         if(value.isNotBlank()) {
             val file = File(context.getExternalFilesDir(null), value)
             file.delete()
+            if (kind == FileKind.VoiceInput) ParakeetSherpa.deleteFor(file)
         }
 
         runBlocking { context.setSetting(kind.preferenceKeyFor(locale.toString()), "") }
@@ -742,9 +751,15 @@ class ImportResourceActivity : ComponentActivity() {
                         val outputFile =
                             File(applicationContext.getExternalFilesDir(null), outputFileName)
                         if(outputFile.exists()) { outputFile.delete() }
+                        if (fileKind.kind == FileKind.VoiceInput) ParakeetSherpa.deleteFor(outputFile)
 
-                        outputFile.outputStream().use { outputStream ->
-                            inputStream.copyTo(outputStream, 1024)
+                        if (fileKind.isParakeetZip) {
+                            // Unpacked next to a small marker file that takes the model's place
+                            ParakeetSherpa.importZip(inputStream, outputFile)
+                        } else {
+                            outputFile.outputStream().use { outputStream ->
+                                inputStream.copyTo(outputStream, 1024)
+                            }
                         }
                     }
 

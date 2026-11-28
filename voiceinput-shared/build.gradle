@@ -109,6 +109,17 @@ android {
     }
 }
 
+// Lets the desktop test of the Parakeet engine find sherpa-onnx's Linux JNI build
+// (set SHERPA_JNI_DIR to its lib folder); without it that test is skipped.
+android.testOptions.unitTests.all {
+    def jni = System.getenv('SHERPA_JNI_DIR')
+    if (jni) {
+        systemProperty 'java.library.path', jni
+        environment 'LD_LIBRARY_PATH', jni
+    }
+    testLogging { showStandardStreams = true }
+}
+
 dependencies {
     implementation 'androidx.core:core-ktx:1.13.1'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.4'
@@ -129,5 +140,10 @@ dependencies {
 
     implementation(name:'vad-release', ext:'aar')
 
+    // Parakeet voice input through sherpa-onnx, fetched by parakeet/fetch-sherpa-onnx.sh
+    implementation files('libs/sherpa-onnx-2.0.3.jar')
+
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.1'
+
+    testImplementation 'junit:junit:4.13.2'
 }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parakeet_beam_size_title">Parakeet-Beam-Größe</string>
+    <string name="parakeet_beam_size_subtitle">Nur für importierte Parakeet-Modelle. Größer ist genauer, aber langsamer. Gilt ab dem nächsten Start der Spracheingabe.</string>
+    <string name="parakeet_beam_size_fastest">%1$d (am schnellsten)</string>
+    <string name="parakeet_beam_size_default">%1$d (Standard)</string>
+    <string name="parakeet_beam_size_most_accurate">%1$d (am genauesten)</string>
+</resources>

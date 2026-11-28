@@ -2,7 +2,9 @@ package org.futo.voiceinput.shared.types
 
 import android.content.Context
 import androidx.annotation.StringRes
+import org.futo.voiceinput.shared.ggml.SpeechModel
 import org.futo.voiceinput.shared.ggml.WhisperGGML
+import org.futo.voiceinput.shared.parakeet.ParakeetSherpa
 import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
@@ -39,7 +41,7 @@ interface ModelLoader {
     fun exists(context: Context): Boolean
     fun getRequiredDownloadList(context: Context): List<String>
 
-    fun loadGGML(context: Context): WhisperGGML
+    fun loadGGML(context: Context): SpeechModel
 
     fun key(context: Context): Any
 }
@@ -56,7 +58,7 @@ internal class ModelBuiltInAsset(
         return listOf()
     }
 
-    override fun loadGGML(context: Context): WhisperGGML {
+    override fun loadGGML(context: Context): SpeechModel {
         val file = loadMappedFile(context, ggmlFile)
         return WhisperGGML(file)
     }
@@ -97,7 +99,7 @@ internal class ModelDownloadable(
         }
     }
 
-    override fun loadGGML(context: Context): WhisperGGML {
+    override fun loadGGML(context: Context): SpeechModel {
         val file = context.tryOpenDownloadedModel(ggmlFile)
         return WhisperGGML(file)
     }
@@ -110,6 +112,8 @@ internal class ModelDownloadable(
 public class ModelFileFile(
     override val name: Int,
     val file: File,
+    // Only used when the file is an imported Parakeet model
+    val parakeetBeamSize: Int = ParakeetSherpa.BEAM_SIZE,
 ) : ModelLoader {
     override fun exists(context: Context): Boolean {
         return file.exists()
@@ -119,12 +123,17 @@ public class ModelFileFile(
         return listOf()
     }
 
-    override fun loadGGML(context: Context): WhisperGGML {
+    override fun loadGGML(context: Context): SpeechModel {
+        // An imported Parakeet model is a small marker file pointing at its
+        // unpacked folder (see ParakeetSherpa.importZip).
+        ParakeetSherpa.modelDirectoryFor(file)?.let { return ParakeetSherpa(it, parakeetBeamSize) }
+
         val file = tryOpenDownloadedModel(file)
         return WhisperGGML(file)
     }
 
     override fun key(context: Context): Any {
-        return "File${file.absolutePath}"
+        // The beam size is part of the key, so changing it loads the model anew
+        return "File${file.absolutePath}#beam$parakeetBeamSize"
     }
 }

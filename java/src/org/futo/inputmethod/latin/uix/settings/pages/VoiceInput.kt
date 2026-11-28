@@ -13,6 +13,7 @@ import org.futo.inputmethod.latin.uix.AUDIO_FOCUS
 import org.futo.inputmethod.latin.uix.CAN_EXPAND_SPACE
 import org.futo.inputmethod.latin.uix.DISALLOW_SYMBOLS
 import org.futo.inputmethod.latin.uix.ENABLE_SOUND
+import org.futo.inputmethod.latin.uix.PARAKEET_BEAM_SIZE
 import org.futo.inputmethod.latin.uix.PREFER_BLUETOOTH
 import org.futo.inputmethod.latin.uix.SYSTEM_VOICE_INPUT_PACKAGE
 import org.futo.inputmethod.latin.uix.USE_PERSONAL_DICT
@@ -136,6 +137,30 @@ val VoiceInputMenu = UserSettingsMenu(
             subtitle = R.string.voice_input_settings_use_personal_dict_subtitle,
             setting = USE_PERSONAL_DICT
         ).copy(visibilityCheck = visibilityCheckNotSystemVoiceInput),
+
+        UserSetting(
+            name = R.string.parakeet_beam_size_title,
+            searchTagList = listOf(R.string.parakeet_beam_size_subtitle),
+            visibilityCheck = visibilityCheckNotSystemVoiceInput
+        ) {
+            val beam = useDataStore(PARAKEET_BEAM_SIZE)
+            val res = LocalResources.current
+            DropDownPickerSettingItem(
+                stringResource(R.string.parakeet_beam_size_title),
+                listOf(1, 2, 4, 6, 8, 12),
+                beam.value,
+                { beam.setValue(it) },
+                {
+                    when (it) {
+                        1 -> res.getString(R.string.parakeet_beam_size_fastest, it)
+                        4 -> res.getString(R.string.parakeet_beam_size_default, it)
+                        12 -> res.getString(R.string.parakeet_beam_size_most_accurate, it)
+                        else -> it.toString()
+                    }
+                }
+            )
+            Tip(stringResource(R.string.parakeet_beam_size_subtitle))
+        },
 
         userSettingToggleDataStore(
             title = R.string.voice_input_settings_use_bluetooth_mic,
